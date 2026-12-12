@@ -1,0 +1,10 @@
+{
+  "name": "u1-queueforge",
+  "version": "1.0.0",
+  "description": "Multi-job print queue optimizer for the Snapmaker U1: G-code/3MF analysis, fewest spool swaps, exact T0-T3 assignment.",
+  "type": "module",
+  "license": "MIT",
+  "bin": { "u1-queueforge": "cli.mjs" },
+  "scripts": { "test": "node --test", "demo": "node cli.mjs samples/*.gcode" },
+  "engines": { "node": ">=18" }
+}

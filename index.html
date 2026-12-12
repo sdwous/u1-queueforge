@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>U1 QueueForge — multi-job print queue optimizer for Snapmaker U1</title>
+<meta name="description" content="Drop sliced G-code / 3MF jobs, get per-toolhead filament, purge and cost analysis, and the exact job order + T0–T3 assignment that minimises spool swaps on a Snapmaker U1. Runs 100% in your browser.">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23111827'/><circle cx='28' cy='28' r='13' fill='%23ff2a2a'/><circle cx='72' cy='28' r='13' fill='%232255ff'/><circle cx='28' cy='72' r='13' fill='%23ffcc00'/><circle cx='72' cy='72' r='13' fill='%2322cc88'/></svg>">
+</head>
+<body>
+<header>
+  <div class="logo" aria-hidden="true"><span style="background:#ff2a2a"></span><span style="background:#2255ff"></span><span style="background:#ffcc00"></span><span style="background:#22cc88"></span></div>
+  <div>
+    <h1>U1 QueueForge</h1>
+    <p>Plan a whole queue of multicolour jobs on one Snapmaker U1 — fewest spool swaps, exact T0–T3 assignment per job, purge &amp; cost accounted. No printer, no upload: files never leave your browser.</p>
+  </div>
+</header>
+
+<main>
+  <section class="card">
+    <div id="drop" tabindex="0">
+      <strong>Drop .gcode / .3mf files here</strong>
+      <span>or click to choose — add as many jobs as you like</span>
+      <input type="file" id="fileInput" multiple accept=".gcode,.gco,.3mf,.txt" hidden>
+    </div>
+    <div class="row">
+      <button id="loadSamples">▶ Load 4 sample jobs</button>
+      <button id="clearJobs" class="ghost">Clear queue</button>
+      <span id="status" role="status"></span>
+    </div>
+    <details>
+      <summary>…or paste G-code</summary>
+      <input id="pasteName" placeholder="job name (e.g. benchy.gcode)" value="pasted-job.gcode">
+      <textarea id="pasteText" rows="6" placeholder="; estimated printing time (normal mode) = 1h 2m&#10;T0&#10;M83&#10;G1 X10 Y10 E5 F3000"></textarea>
+      <button id="addPaste">Add pasted job</button>
+    </details>
+  </section>
+
+  <section class="card settings">
+    <h2>Printer &amp; spools</h2>
+    <div class="grid">
+      <label>Filament price ($/kg)<input type="number" id="price" value="20" min="0" step="0.5"></label>
+      <label>Gap between jobs (min, plate swap)<input type="number" id="gap" value="5" min="0" step="1"></label>
+      <label>Queue start<input type="datetime-local" id="start"></label>
+    </div>
+    <p class="hint">Currently loaded on the U1 (leave blank if empty). Format: <code>PLA #FF2A2A</code></p>
+    <div class="grid" id="loadedGrid">
+      <label>T0<input id="loaded0" placeholder="PLA #FF2A2A"></label>
+      <label>T1<input id="loaded1" placeholder="PLA #111111"></label>
+      <label>T2<input id="loaded2" placeholder=""></label>
+      <label>T3<input id="loaded3" placeholder=""></label>
+    </div>
+    <p class="hint">Spool remaining for runout warnings — one per line: <code>PLA #FF2A2A = 420</code> (grams)</p>
+    <textarea id="spools" rows="2" placeholder="PLA #FF2A2A = 420"></textarea>
+  </section>
+
+  <section id="jobsSection" class="card" hidden>
+    <h2>Jobs <span id="jobCount"></span></h2>
+    <div id="jobs"></div>
+  </section>
+
+  <section id="planSection" class="card" hidden>
+    <h2>Optimised queue plan</h2>
+    <div id="planSummary"></div>
+    <div id="plan"></div>
+    <div class="row">
+      <button id="exportMd">⬇ Export plan (.md)</button>
+      <button id="exportJson" class="ghost">⬇ Export data (.json)</button>
+      <button id="copyMd" class="ghost">Copy plan</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>How it works</h2>
+    <ul>
+      <li><strong>Per-job analysis</strong> — parses G-code (T0–T3 toolchanges, M82/M83 extrusion, prime/wipe-tower purge separated from part filament, Orca/Snapmaker-Orca metadata) and 3MF (<code>slice_info.config</code> filament usage + time prediction). Warns on &gt;4 tools, &gt;300&nbsp;°C nozzle, &gt;100&nbsp;°C bed, or extrusion outside the 270×270×270&nbsp;mm volume.</li>
+      <li><strong>Queue optimisation</strong> — exact dynamic programming over job subsets (≤10 jobs; greedy beyond) where each state carries the physical T0–T3 loadout. It finds the provably swap-minimal order and assignment, including the trick of parking spools in unused toolheads for later jobs.</li>
+      <li><strong>Spool depletion</strong> — cumulative grams per spool across the queue, with a warning on the exact job where a spool runs out.</li>
+      <li><strong>CLI twin</strong> — the same core runs in a terminal: <code>node cli.mjs samples/*.gcode</code>. MIT licensed, zero dependencies.</li>
+    </ul>
+    <p class="hint">Independent community project, not affiliated with Snapmaker. Estimates come from your sliced files; validate on your machine before a long unattended queue.</p>
+  </section>
+</main>
+<footer>U1 QueueForge · open source (MIT) · <a href="https://github.com/sdwous/u1-queueforge">github.com/sdwous/u1-queueforge</a></footer>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>
